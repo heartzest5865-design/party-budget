@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>งบงานเลี้ยง</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card2: #22263a;
+    --accent: #6c63ff;
+    --accent2: #ff6b6b;
+    --green: #43e97b;
+    --text: #f0f0f0;
+    --muted: #888;
+    --border: #2e3250;
+    --radius: 14px;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+  header {
+    background: linear-gradient(135deg, #6c63ff, #ff6b6b);
+    padding: 20px 16px 16px;
+    text-align: center;
+  }
+  header h1 { font-size: 1.4rem; font-weight: 700; }
+  header p { font-size: 0.8rem; opacity: 0.85; margin-top: 2px; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 12px 4px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.82rem;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* SECTIONS */
+  .section { display: none; padding: 16px; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+
+  /* INPUTS */
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-size: 0.95rem;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  label { font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; display: block; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* PEOPLE COUNTER */
+  .people-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .people-row input { text-align: center; font-size: 1.2rem; font-weight: 700; }
+  .btn-round {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    font-size: 1.4rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .btn-round:active { opacity: 0.7; }
+
+  /* ITEMS LIST */
+  .item-row {
+    display: grid;
+    grid-template-columns: 1fr 60px 60px 60px 32px;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .item-row input { padding: 8px 10px; font-size: 0.88rem; }
+  .item-row select { padding: 8px 6px; font-size: 0.82rem; }
+  .item-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .del-btn {
+    background: none;
+    border: 1px solid var(--accent2);
+    border-radius: 6px;
+    color: var(--accent2);
+    width: 30px; height: 30px;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .del-btn:active { background: var(--accent2); color: #fff; }
+
+  /* PRESET CHIPS */
+  .preset-scroll {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+  }
+  .preset-scroll::-webkit-scrollbar { height: 3px; }
+  .preset-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+  .chip {
+    white-space: nowrap;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .chip:active, .chip.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* SUMMARY BOX */
+  .summary-box {
+    background: linear-gradient(135deg, #1a1d27, #22263a);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .summary-big {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--green);
+    text-align: center;
+  }
+  .summary-sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 2px;
+  }
+  .summary-per {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-align: center;
+    margin-top: 8px;
+  }
+  .summary-table { width: 100%; margin-top: 12px; border-collapse: collapse; }
+  .summary-table td { padding: 5px 0; font-size: 0.85rem; }
+  .summary-table td:last-child { text-align: right; font-weight: 600; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 8px 0; }
+
+  /* BUTTONS */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: opacity 0.2s;
+  }
+  .btn:active { opacity: 0.75; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-success { background: var(--green); color: #000; }
+  .btn-danger { background: var(--accent2); color: #fff; }
+  .btn-outline {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  /* HISTORY */
+  .history-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .history-card:active { border-color: var(--accent); }
+  .history-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .history-name { font-weight: 700; font-size: 0.95rem; }
+  .history-total { color: var(--green); font-weight: 800; font-size: 1rem; }
+  .history-meta { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  .history-del {
+    background: none;
+    border: none;
+    color: var(--accent2);
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px 20px;
+    font-size: 0.9rem;
+  }
+
+  /* PRESET EDITOR */
+  .preset-edit-row {
+    display: grid;
+    grid-template-columns: 1fr 80px 80px 30px;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .preset-edit-row input { padding: 8px 10px; font-size: 0.85rem; }
+  .preset-edit-header {
+    display: grid;
+    grid-template-columns: 1fr 80px 80px 30px;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .preset-edit-header div {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .preset-edit-header div:first-child { text-align: left; }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    background: var(--accent2);
+    color: #fff;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: 20px 20px 0 0;
+    padding: 20px 16px 40px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .modal-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  /* WEATHER */
+  .weather-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .weather-icon { font-size: 2.8rem; line-height: 1; }
+  .weather-temp { font-size: 1.8rem; font-weight: 800; color: var(--text); }
+  .weather-desc { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+  .weather-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .weather-stat {
+    background: var(--card2);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .weather-stat-val { font-size: 1rem; font-weight: 700; }
+  .weather-stat-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+  .weather-alert {
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .weather-alert.rain {
+    background: #1a2a3a;
+    border: 1px solid #4a9eff66;
+    color: #7ec8ff;
+  }
+  .weather-alert.clear {
+    background: #1a2a1a;
+    border: 1px solid #43e97b66;
+    color: #7effc0;
+  }
+  .weather-alert.cloudy {
+    background: #2a2a2a;
+    border: 1px solid #88888866;
+    color: #ccc;
+  }
+  .weather-hourly {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-top: 10px;
+  }
+  .weather-hourly::-webkit-scrollbar { height: 3px; }
+  .weather-hourly::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+  .weather-hour {
+    flex-shrink: 0;
+    background: var(--card2);
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: center;
+    min-width: 52px;
+  }
+  .weather-hour-time { font-size: 0.68rem; color: var(--muted); }
+  .weather-hour-icon { font-size: 1.1rem; margin: 3px 0; }
+  .weather-hour-temp { font-size: 0.78rem; font-weight: 700; }
+  .weather-hour-rain { font-size: 0.68rem; color: #7ec8ff; }
+
+  /* AI PANEL */
+  .ai-card {
+    background: linear-gradient(135deg, #1a1027, #1d2240);
+    border: 1px solid #6c63ff88;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .ai-card-title {
+    font-size: 0.75rem;
+    color: #a89cff;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+  .drink-type-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .drink-type-btn {
+    padding: 10px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card2);
+    color: var(--muted);
+    font-size: 0.82rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .drink-type-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 700;
+  }
+  .ai-suggest-item {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ai-suggest-info { flex: 1; }
+  .ai-suggest-name { font-size: 0.9rem; font-weight: 600; }
+  .ai-suggest-detail { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .ai-add-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    padding: 7px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .ai-add-btn.added {
+    background: var(--green);
+    color: #000;
+  }
+  .ai-add-btn:active { opacity: 0.75; }
+  .ai-loading {
+    text-align: center;
+    color: #a89cff;
+    padding: 20px;
+    font-size: 0.88rem;
+  }
+  .ai-loading .dots::after {
+    content: '';
+    animation: dots 1.2s steps(3, end) infinite;
+  }
+  @keyframes dots {
+    0%   { content: '.'; }
+    33%  { content: '..'; }
+    66%  { content: '...'; }
+    100% { content: ''; }
+  }
+  /* RATIO SLIDER */
+  .ratio-bar {
+    position: relative;
+    height: 36px;
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 6px;
+    cursor: pointer;
+  }
+  .ratio-beer {
+    position: absolute; left: 0; top: 0; height: 100%;
+    background: linear-gradient(90deg, #f7b731, #f0932b);
+    transition: width 0.2s;
+    display: flex; align-items: center; padding-left: 12px;
+    font-size: 0.82rem; font-weight: 700; color: #000;
+    white-space: nowrap; overflow: hidden;
+  }
+  .ratio-liquor {
+    position: absolute; right: 0; top: 0; height: 100%;
+    background: linear-gradient(90deg, #6c63ff, #a855f7);
+    transition: width 0.2s;
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 12px;
+    font-size: 0.82rem; font-weight: 700; color: #fff;
+    white-space: nowrap; overflow: hidden;
+  }
+  .ratio-slider {
+    width: 100%;
+    margin: 4px 0 10px;
+    accent-color: var(--accent);
+  }
+  .ratio-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .btn-ai {
+    background: linear-gradient(135deg, #6c63ff, #a855f7);
+    color: #fff;
+  }
+  .api-key-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .api-key-row input {
+    flex: 1;
+    font-size: 0.82rem;
+    padding: 9px 10px;
+    letter-spacing: 0.05em;
+  }
+  .api-key-row button {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 9px 12px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .api-status {
+    font-size: 0.75rem;
+    margin-bottom: 10px;
+  }
+  .api-status.ok { color: var(--green); }
+  .api-status.err { color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍻 งบงานเลี้ยง</h1>
+  <p>ประมาณการค่าใช้จ่ายปาร์ตี้ฝูงบิน</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('plan')">📋 วางแผน</button>
+  <button class="tab-btn" onclick="switchTab('summary')">💰 สรุป</button>
+  <button class="tab-btn" onclick="switchTab('history')">📚 ประวัติ</button>
+  <button class="tab-btn" onclick="switchTab('preset')">⚙️ ตั้งค่า</button>
+</div>
+
+<!-- ===== TAB: PLAN ===== -->
+<div id="tab-plan" class="section active">
+
+  <div class="card">
+    <div class="card-title">📌 ข้อมูลงาน</div>
+    <label>ชื่องาน / โอกาส</label>
+    <input type="text" id="event-name" placeholder="เช่น บินกลางคืน พ.ค. 68" style="margin-bottom:10px">
+    <label>วันที่จัด</label>
+    <input type="date" id="event-date" style="margin-bottom:0; background:var(--card2); border:1px solid var(--border); border-radius:8px; color:var(--text); padding:10px 12px; font-size:0.95rem; width:100%" onchange="fetchWeather(this.value)">
+  </div>
+
+  <div class="card">
+    <div class="card-title">👥 จำนวนคน</div>
+    <div class="people-row">
+      <button class="btn-round" onclick="changePeople(-1)">−</button>
+      <input type="number" id="people-count" value="10" min="1" onchange="recalc()">
+      <button class="btn-round" onclick="changePeople(1)">+</button>
+    </div>
+  </div>
+
+  <!-- WEATHER CARD -->
+  <div class="card">
+    <div class="card-title">🌤️ พยากรณ์อากาศ — ตาคลี นครสวรรค์</div>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px">เปิดดูก่อนจัดงาน เพื่อวางแผนสำรองหากมีฝน</p>
+    <a href="https://www.tmd.go.th/weatherForecast7Day" target="_blank"
+      style="display:block;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--text);margin-bottom:8px">
+      <div style="font-weight:700;font-size:0.9rem">🇹🇭 กรมอุตุนิยมวิทยา</div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:2px">tmd.go.th — พยากรณ์ 7 วัน รายจังหวัด (ทางการ)</div>
+    </a>
+    <a href="https://www.windy.com/15.280/100.297/meteogram?15.267,100.304,13" target="_blank"
+      style="display:block;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--text);margin-bottom:8px">
+      <div style="font-weight:700;font-size:0.9rem">🌪️ Windy.com</div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:2px">แผนที่อากาศเรียลไทม์ พิกัดตาคลี — ดูทิศทางฝนได้เลย</div>
+    </a>
+    <a href="https://weather.com/th-TH/weather/tenday/l/15.27,100.29" target="_blank"
+      style="display:block;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--text)">
+      <div style="font-weight:700;font-size:0.9rem">🌐 Weather.com</div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:2px">พยากรณ์ 10 วัน ภาษาไทย พิกัดตาคลี</div>
+    </a>
+  </div>
+
+  <!-- AI RECOMMEND CARD -->
+  <div class="ai-card">
+    <div class="ai-card-title">🤖 แนะนำรายการอัตโนมัติ</div>
+
+
+    <!-- Beer/Liquor ratio -->
+    <label style="color:#a89cff;margin-bottom:6px;display:block">สัดส่วนเบียร์ vs เหล้า</label>
+    <div class="ratio-bar">
+      <div class="ratio-beer" id="ratio-beer-bar">🍺 เบียร์ <span id="ratio-beer-pct">50</span>%</div>
+      <div class="ratio-liquor" id="ratio-liquor-bar">🥃 เหล้า <span id="ratio-liquor-pct">50</span>%</div>
+    </div>
+    <input type="range" class="ratio-slider" id="ratio-slider" min="0" max="100" value="50" oninput="updateRatio(this.value)">
+    <div class="ratio-labels"><span>เหล้า 100%</span><span>50 / 50</span><span>เบียร์ 100%</span></div>
+
+    <!-- Drink level -->
+    <label style="color:#a89cff;margin-bottom:6px;display:block">ระดับการดื่ม</label>
+    <div class="drink-type-row">
+      <div class="drink-type-btn active" id="dt-light" onclick="setDrinkType('light')">🥤 เบา<br><span style="font-size:0.7rem;opacity:0.7">เบียร์ 2-3 ขวด มีเหล้าบ้าง</span></div>
+      <div class="drink-type-btn" id="dt-medium" onclick="setDrinkType('medium')">🍺 กลาง<br><span style="font-size:0.7rem;opacity:0.7">เบียร์+เหล้าจัดเต็ม อาจล้ม</span></div>
+      <div class="drink-type-btn" id="dt-heavy" onclick="setDrinkType('heavy')">🥃 หนัก<br><span style="font-size:0.7rem;opacity:0.7">เหล้าหมดขวด งานยาวดึก</span></div>
+    </div>
+
+    <button class="btn btn-ai" onclick="askAI()" id="ai-btn">✨ ให้ AI แนะนำเลย</button>
+
+    <div id="ai-result"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🛒 รายการสินค้า</div>
+
+    <!-- Preset chips -->
+    <div class="preset-scroll" id="preset-chips"></div>
+
+    <!-- Column headers -->
+    <div class="item-row" style="margin-bottom:2px">
+      <div class="item-label" style="text-align:left">รายการ</div>
+      <div class="item-label">หน่วย</div>
+      <div class="item-label">จำนวน</div>
+      <div class="item-label">ราคา/หน่วย</div>
+      <div></div>
+    </div>
+
+    <div id="items-list"></div>
+
+    <button class="btn btn-outline" style="margin-top:6px" onclick="addItem()">+ เพิ่มรายการเอง</button>
+  </div>
+
+  <button class="btn btn-success" onclick="switchTab('summary')">คำนวณสรุปงบ →</button>
+</div>
+
+<!-- ===== TAB: SUMMARY ===== -->
+<div id="tab-summary" class="section">
+
+  <div class="summary-box">
+    <div class="summary-sub">ค่าใช้จ่ายรวมทั้งหมด</div>
+    <div class="summary-big" id="total-display">฿0</div>
+    <div class="summary-per" id="per-head-display">—</div>
+    <div class="summary-sub" id="per-head-label"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 รายละเอียด</div>
+    <table class="summary-table" id="summary-detail"></table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💡 ปรับงบ</div>
+    <label>บวกเพิ่ม % (สำรอง / เบ็ดเตล็ด)</label>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+      <input type="number" id="buffer-pct" value="0" min="0" max="100" style="width:80px" onchange="recalc()">
+      <span style="color:var(--muted);font-size:0.85rem">% ของยอดรวม</span>
+    </div>
+    <label>เก็บต่อหัวจริง (ปัดขึ้น)</label>
+    <div class="row2">
+      <div>
+        <input type="number" id="collect-per-head" placeholder="กรอกเอง" oninput="calcCollect()">
+      </div>
+      <div style="display:flex;align-items:center">
+        <button class="btn btn-outline" style="padding:10px;font-size:0.82rem" onclick="suggestCollect()">แนะนำ</button>
+      </div>
+    </div>
+    <div id="collect-result" style="margin-top:8px;font-size:0.85rem;color:var(--green)"></div>
+  </div>
+
+  <button class="btn btn-primary" onclick="saveHistory()">💾 บันทึกงานนี้</button>
+  <button class="btn btn-outline" onclick="shareText()">📤 แชร์สรุป</button>
+</div>
+
+<!-- ===== TAB: HISTORY ===== -->
+<div id="tab-history" class="section">
+  <div class="card" style="padding:12px">
+    <div class="card-title">📚 งานที่ผ่านมา</div>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<!-- ===== TAB: PRESET ===== -->
+<div id="tab-preset" class="section">
+  <div class="card">
+    <div class="card-title">⚙️ แก้ไขรายการ Preset</div>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px">แก้ชื่อ / หน่วย / ราคา แล้วกดบันทึก</p>
+    <div class="preset-edit-header">
+      <div>ชื่อรายการ</div>
+      <div>หน่วย</div>
+      <div>ราคา/หน่วย</div>
+      <div></div>
+    </div>
+    <div id="preset-editor"></div>
+    <button class="btn btn-outline" onclick="addPresetItem()">+ เพิ่ม preset ใหม่</button>
+  </div>
+  <button class="btn btn-primary" onclick="savePresets()">💾 บันทึกการตั้งค่า</button>
+  <button class="btn btn-outline" onclick="resetPresets()">↺ รีเซ็ตกลับค่า default</button>
+</div>
+
+<!-- MODAL: history detail -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">รายละเอียดงาน</div>
+    <div id="modal-body"></div>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="closeModal()">ปิด</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  DEFAULT PRESETS (ราคาปลีกประมาณการ)
+// ============================================================
+const DEFAULT_PRESETS = [
+  { name: 'เหล้ารีเจนซี่', unit: 'แบน', price: 360 },
+  { name: 'เบียร์สิงห์', unit: 'ขวด', price: 60 },
+  { name: 'เบียร์ช้าง', unit: 'ขวด', price: 55 },
+  { name: 'โซดาสิงห์', unit: 'ขวด', price: 9 },
+  { name: 'น้ำเปล่า 1.5L', unit: 'ขวด', price: 12 },
+  { name: 'น้ำแข็ง 2.5kg', unit: 'ถุง', price: 20 },
+  { name: 'น้ำอัดลม', unit: 'กระป๋อง', price: 15 },
+  { name: 'อาหาร/กับแกล้ม', unit: 'คน', price: 80 },
+  { name: 'จานกระกาษ ช้อน ส้อม แก้ว พลาสติก', unit: 'ชุด', price: 200 },
+  { name: 'ถุงขยะ', unit: 'แพ็ค', price: 25 },
+];
+
+let presets = [];
+let items = [];
+
+const PRESET_VERSION = 'v2'; // เพิ่มเลขนี้ทุกครั้งที่แก้ DEFAULT_PRESETS
+function loadPresets() {
+  const savedVer = localStorage.getItem('party_presets_ver');
+  const saved = localStorage.getItem('party_presets');
+  if (saved && savedVer === PRESET_VERSION) {
+    presets = JSON.parse(saved);
+  } else {
+    // version ไม่ตรง หรือยังไม่มี → โหลด default ใหม่
+    presets = JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+    localStorage.setItem('party_presets', JSON.stringify(presets));
+    localStorage.setItem('party_presets_ver', PRESET_VERSION);
+  }
+}
+function savePresetsData() {
+  localStorage.setItem('party_presets', JSON.stringify(presets));
+  localStorage.setItem('party_presets_ver', PRESET_VERSION);
+}
+
+// ============================================================
+//  TABS
+// ============================================================
+function switchTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  const idx = { plan: 0, summary: 1, history: 2, preset: 3 }[name];
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  if (name === 'summary') recalc();
+  if (name === 'history') renderHistory();
+  if (name === 'preset') renderPresetEditor();
+}
+
+// ============================================================
+//  PEOPLE
+// ============================================================
+function changePeople(delta) {
+  const el = document.getElementById('people-count');
+  let v = parseInt(el.value) + delta;
+  if (v < 1) v = 1;
+  el.value = v;
+  recalc();
+}
+
+// ============================================================
+//  PRESET CHIPS
+// ============================================================
+function renderChips() {
+  const container = document.getElementById('preset-chips');
+  container.innerHTML = '';
+  presets.forEach((p, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.textContent = p.name.length > 16 ? p.name.substring(0, 15) + '…' : p.name;
+    chip.title = p.name + (p.unit ? ' / ' + p.unit : '') + ' ฿' + p.price;
+    chip.onclick = () => addItemFromPreset(i);
+    container.appendChild(chip);
+  });
+}
+
+// ============================================================
+//  ITEMS
+// ============================================================
+function addItemFromPreset(presetIdx) {
+  const p = presets[presetIdx];
+  items.push({ name: p.name, unit: p.unit || '', qty: 1, price: p.price });
+  renderItems();
+}
+
+function addItem() {
+  items.push({ name: '', unit: '', qty: 1, price: 0 });
+  renderItems();
+}
+
+function renderItems() {
+  const list = document.getElementById('items-list');
+  list.innerHTML = '';
+  items.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <input type="text" placeholder="ชื่อรายการ" value="${escHtml(item.name)}"
+        onchange="items[${i}].name=this.value">
+      <input type="text" placeholder="หน่วย" value="${escHtml(item.unit||'')}"
+        onchange="items[${i}].unit=this.value">
+      <input type="number" placeholder="จำนวน" value="${item.qty}" min="1"
+        onchange="items[${i}].qty=parseFloat(this.value)||0; recalc()">
+      <input type="number" placeholder="ราคา" value="${item.price}" min="0"
+        onchange="items[${i}].price=parseFloat(this.value)||0; recalc()">
+      <button class="del-btn" onclick="removeItem(${i})">✕</button>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function removeItem(i) {
+  items.splice(i, 1);
+  renderItems();
+  recalc();
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+}
+
+// ============================================================
+//  CALCULATE
+// ============================================================
+function getTotal() {
+  return items.reduce((sum, it) => sum + (it.qty * it.price), 0);
+}
+
+function recalc() {
+  const total = getTotal();
+  const bufPct = parseFloat(document.getElementById('buffer-pct')?.value) || 0;
+  const totalWithBuf = total * (1 + bufPct / 100);
+  const people = parseInt(document.getElementById('people-count').value) || 1;
+
+  document.getElementById('total-display').textContent = '฿' + fmt(Math.ceil(totalWithBuf));
+  document.getElementById('per-head-display').textContent = '฿' + fmt(Math.ceil(totalWithBuf / people)) + ' / คน';
+  document.getElementById('per-head-label').textContent = `(${people} คน${bufPct > 0 ? ` + สำรอง ${bufPct}%` : ''})`;
+
+  // detail table
+  const tbl = document.getElementById('summary-detail');
+  if (!tbl) return;
+  let rows = '';
+  items.forEach(it => {
+    if (it.qty > 0 && it.price > 0) {
+      rows += `<tr><td>${escHtml(it.name) || '—'}</td><td style="color:var(--muted);font-size:0.8rem;padding:5px 8px">${it.qty}${it.unit ? ' '+it.unit : ''}×฿${fmt(it.price)}</td><td>฿${fmt(it.qty * it.price)}</td></tr>`;
+    }
+  });
+  if (bufPct > 0) {
+    rows += `<tr><td colspan="3"><hr class="divider"></td></tr>`;
+    rows += `<tr><td>ยอดสินค้า</td><td></td><td>฿${fmt(total)}</td></tr>`;
+    rows += `<tr><td>สำรอง ${bufPct}%</td><td></td><td>฿${fmt(Math.ceil(total * bufPct / 100))}</td></tr>`;
+  }
+  rows += `<tr><td colspan="3"><hr class="divider"></td></tr>`;
+  rows += `<tr style="font-size:1rem"><td><b>รวมทั้งหมด</b></td><td></td><td style="color:var(--green)"><b>฿${fmt(Math.ceil(totalWithBuf))}</b></td></tr>`;
+  tbl.innerHTML = rows;
+}
+
+function fmt(n) {
+  return Number(n).toLocaleString('th-TH');
+}
+
+function suggestCollect() {
+  const total = getTotal();
+  const bufPct = parseFloat(document.getElementById('buffer-pct').value) || 0;
+  const totalWithBuf = total * (1 + bufPct / 100);
+  const people = parseInt(document.getElementById('people-count').value) || 1;
+  const raw = totalWithBuf / people;
+  // ปัดขึ้นเป็นร้อย
+  const suggested = Math.ceil(raw / 100) * 100;
+  document.getElementById('collect-per-head').value = suggested;
+  calcCollect();
+}
+
+function calcCollect() {
+  const collectPer = parseFloat(document.getElementById('collect-per-head').value) || 0;
+  const people = parseInt(document.getElementById('people-count').value) || 1;
+  const bufPct = parseFloat(document.getElementById('buffer-pct').value) || 0;
+  const totalWithBuf = getTotal() * (1 + bufPct / 100);
+  const totalCollect = collectPer * people;
+  const diff = totalCollect - totalWithBuf;
+  const el = document.getElementById('collect-result');
+  if (collectPer === 0) { el.textContent = ''; return; }
+  if (diff >= 0) {
+    el.innerHTML = `เก็บรวม ฿${fmt(totalCollect)} → <span style="color:var(--green)">เหลือ ฿${fmt(Math.round(diff))}</span>`;
+  } else {
+    el.innerHTML = `เก็บรวม ฿${fmt(totalCollect)} → <span style="color:var(--accent2)">ขาด ฿${fmt(Math.abs(Math.round(diff)))}</span>`;
+  }
+}
+
+// ============================================================
+//  SAVE / HISTORY
+// ============================================================
+function saveHistory() {
+  const name = document.getElementById('event-name').value.trim() || 'งานไม่มีชื่อ';
+  const date = document.getElementById('event-date').value || new Date().toISOString().split('T')[0];
+  const people = parseInt(document.getElementById('people-count').value) || 1;
+  const bufPct = parseFloat(document.getElementById('buffer-pct').value) || 0;
+  const total = Math.ceil(getTotal() * (1 + bufPct / 100));
+  const perHead = Math.ceil(total / people);
+
+  const record = { id: Date.now(), name, date, people, total, perHead, items: JSON.parse(JSON.stringify(items)), bufPct };
+  const hist = getHistory();
+  hist.unshift(record);
+  localStorage.setItem('party_history', JSON.stringify(hist));
+
+  alert(`✅ บันทึก "${name}" เรียบร้อยครับ`);
+  switchTab('history');
+}
+
+function getHistory() {
+  const s = localStorage.getItem('party_history');
+  return s ? JSON.parse(s) : [];
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  const hist = getHistory();
+  if (hist.length === 0) {
+    list.innerHTML = '<div class="empty-state">ยังไม่มีงานที่บันทึกไว้<br>กลับไปวางแผนแล้วกด "บันทึกงาน"</div>';
+    return;
+  }
+  list.innerHTML = hist.map((h, i) => `
+    <div class="history-card" onclick="showHistoryDetail(${i})">
+      <div class="history-head">
+        <div>
+          <div class="history-name">${escHtml(h.name)}</div>
+          <div class="history-meta">${h.date} · ${h.people} คน · ต่อหัว ฿${fmt(h.perHead)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="history-total">฿${fmt(h.total)}</div>
+          <button class="history-del" onclick="deleteHistory(event,${h.id})">🗑</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showHistoryDetail(idx) {
+  const h = getHistory()[idx];
+  document.getElementById('modal-title').textContent = h.name + ' — ' + h.date;
+  let rows = h.items.map(it =>
+    `<tr><td style="padding:5px 0">${escHtml(it.name)}</td><td style="color:var(--muted);padding:5px 8px">${it.qty}×${fmt(it.price)}</td><td style="text-align:right;font-weight:600">฿${fmt(it.qty*it.price)}</td></tr>`
+  ).join('');
+  document.getElementById('modal-body').innerHTML = `
+    <table style="width:100%;border-collapse:collapse">${rows}</table>
+    <hr style="border:none;border-top:1px solid var(--border);margin:10px 0">
+    <div style="display:flex;justify-content:space-between;font-size:0.9rem">
+      <span>รวม</span><span style="color:var(--green);font-weight:800">฿${fmt(h.total)}</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-top:4px;color:var(--muted)">
+      <span>${h.people} คน → ต่อหัว</span><span style="color:var(--accent)">฿${fmt(h.perHead)}</span>
+    </div>
+    <button class="btn btn-outline" style="margin-top:14px;font-size:0.85rem" onclick="loadToPlanner(${idx})">📋 โหลดกลับมาวางแผน</button>
+  `;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function loadToPlanner(idx) {
+  const h = getHistory()[idx];
+  document.getElementById('event-name').value = h.name + ' (copy)';
+  document.getElementById('people-count').value = h.people;
+  items = JSON.parse(JSON.stringify(h.items));
+  renderItems();
+  closeModal();
+  switchTab('plan');
+}
+
+function deleteHistory(e, id) {
+  e.stopPropagation();
+  if (!confirm('ลบงานนี้?')) return;
+  const hist = getHistory().filter(h => h.id !== id);
+  localStorage.setItem('party_history', JSON.stringify(hist));
+  renderHistory();
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal-overlay')) return;
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+// ============================================================
+//  SHARE
+// ============================================================
+function shareText() {
+  const name = document.getElementById('event-name').value || 'งานเลี้ยง';
+  const people = document.getElementById('people-count').value;
+  const bufPct = parseFloat(document.getElementById('buffer-pct').value) || 0;
+  const total = Math.ceil(getTotal() * (1 + bufPct / 100));
+  const perHead = Math.ceil(total / people);
+  let lines = [`🍻 ${name}`, `👥 ${people} คน`, ``, `รายการ:`];
+  items.forEach(it => {
+    if (it.qty > 0 && it.price > 0)
+      lines.push(`• ${it.name}: ${it.qty}${it.unit ? ' '+it.unit : ''} × ฿${fmt(it.price)} = ฿${fmt(it.qty * it.price)}`);
+  });
+  lines.push(``, `💰 รวม: ฿${fmt(total)}`, `📌 ต่อหัว: ฿${fmt(perHead)}`);
+  const text = lines.join('\n');
+  if (navigator.share) {
+    navigator.share({ text });
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => alert('คัดลอกแล้ว!\nวางแชร์ได้เลยครับ'));
+  } else {
+    prompt('คัดลอกข้อความนี้:', text);
+  }
+}
+
+// ============================================================
+//  PRESET EDITOR
+// ============================================================
+function renderPresetEditor() {
+  const editor = document.getElementById('preset-editor');
+  editor.innerHTML = '';
+  presets.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'preset-edit-row';
+    row.innerHTML = `
+      <input type="text" value="${escHtml(p.name)}" placeholder="ชื่อรายการ"
+        onchange="presets[${i}].name=this.value">
+      <input type="text" value="${escHtml(p.unit||'')}" placeholder="หน่วย"
+        onchange="presets[${i}].unit=this.value">
+      <input type="number" value="${p.price}" placeholder="ราคา"
+        onchange="presets[${i}].price=parseFloat(this.value)||0">
+      <button class="del-btn" onclick="removePreset(${i})">✕</button>
+    `;
+    editor.appendChild(row);
+  });
+}
+
+function addPresetItem() {
+  presets.push({ name: '', unit: '', price: 0 });
+  renderPresetEditor();
+}
+
+function removePreset(i) {
+  presets.splice(i, 1);
+  renderPresetEditor();
+}
+
+function savePresets() {
+  savePresetsData();
+  renderChips();
+  alert('✅ บันทึกการตั้งค่าเรียบร้อย');
+}
+
+function resetPresets() {
+  if (!confirm('รีเซ็ตกลับค่า default?')) return;
+  presets = JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+  savePresetsData();
+  renderPresetEditor();
+  renderChips();
+  alert('↺ รีเซ็ตเรียบร้อย');
+}
+
+
+// ============================================================
+//  WEATHER — Open-Meteo (ฟรี ไม่ต้อง key)
+//  พิกัด: กองบิน 4 ตาคลี นครสวรรค์
+// ============================================================
+const WX_LAT = 15.273381;
+const WX_LON = 100.294154;
+
+async function fetchWeather(dateStr) {
+  const card = document.getElementById('weather-card');
+  const body = document.getElementById('weather-body');
+  if (!dateStr) { card.style.display = 'none'; return; }
+
+  // Open-Meteo รองรับ forecast ล่วงหน้า 16 วัน
+  const today = new Date();
+  const target = new Date(dateStr);
+  const diffDays = Math.round((target - today) / 86400000);
+  if (diffDays < -1 || diffDays > 16) {
+    card.style.display = 'block';
+    body.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:10px">
+      พยากรณ์ล่วงหน้าได้ถึง 16 วัน<br>วันที่เลือกอยู่นอกช่วงที่ดึงข้อมูลได้
+    </div>`;
+    return;
+  }
+
+  card.style.display = 'block';
+  body.innerHTML = '<div class="ai-loading">🌤️ กำลังดึงพยากรณ์<span class="dots"></span></div>';
+
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${WX_LAT}&longitude=${WX_LON}`
+      + `&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,windspeed_10m_max`
+      + `&hourly=temperature_2m,precipitation_probability,weathercode`
+      + `&timezone=Asia%2FBangkok&forecast_days=16`;
+
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+
+    const dayIdx = data.daily.time.indexOf(dateStr);
+    if (dayIdx === -1) throw new Error('ไม่พบข้อมูลวันที่นี้');
+
+    const wcode   = data.daily.weathercode[dayIdx];
+    const tMax    = data.daily.temperature_2m_max[dayIdx];
+    const tMin    = data.daily.temperature_2m_min[dayIdx];
+    const rain    = data.daily.precipitation_sum[dayIdx];
+    const rainPct = data.daily.precipitation_probability_max[dayIdx];
+    const wind    = data.daily.windspeed_10m_max[dayIdx];
+
+    // hourly ของวันนั้น (เวลา 12:00–23:00 ช่วงงานเลี้ยง)
+    const hourlyTimes = data.hourly.time;
+    const hourlySlots = [12, 14, 16, 18, 20, 22].map(h => {
+      const t = `${dateStr}T${String(h).padStart(2,'0')}:00`;
+      const i = hourlyTimes.indexOf(t);
+      return i === -1 ? null : {
+        time: `${h}:00`,
+        temp: data.hourly.temperature_2m[i],
+        rainPct: data.hourly.precipitation_probability[i],
+        wcode: data.hourly.weathercode[i],
+      };
+    }).filter(Boolean);
+
+    renderWeather({ wcode, tMax, tMin, rain, rainPct, wind, hourlySlots, dateStr });
+  } catch (e) {
+    body.innerHTML = `<div style="color:var(--accent2);font-size:0.85rem;padding:10px">❌ ดึงข้อมูลไม่ได้: ${e.message}</div>`;
+  }
+}
+
+function wxIcon(code) {
+  if (code === 0) return '☀️';
+  if (code <= 2) return '⛅';
+  if (code <= 3) return '☁️';
+  if (code <= 49) return '🌫️';
+  if (code <= 67) return '🌧️';
+  if (code <= 77) return '🌨️';
+  if (code <= 82) return '🌦️';
+  if (code <= 99) return '⛈️';
+  return '🌡️';
+}
+
+function wxDesc(code) {
+  if (code === 0) return 'ท้องฟ้าแจ่มใส';
+  if (code <= 2) return 'มีเมฆบางส่วน';
+  if (code <= 3) return 'เมฆมาก';
+  if (code <= 49) return 'หมอก';
+  if (code <= 55) return 'ฝนปรอย';
+  if (code <= 67) return 'ฝนตก';
+  if (code <= 77) return 'หิมะ/ลูกเห็บ';
+  if (code <= 82) return 'ฝนตกหนัก';
+  if (code <= 99) return 'พายุฝนฟ้าคะนอง';
+  return 'ไม่ทราบ';
+}
+
+function renderWeather({ wcode, tMax, tMin, rain, rainPct, wind, hourlySlots, dateStr }) {
+  const body = document.getElementById('weather-body');
+  const isRainy = rainPct >= 50 || rain >= 5;
+  const isCloudy = wcode >= 2 && wcode <= 3 && rainPct < 50;
+
+  let alertClass = isRainy ? 'rain' : (isCloudy ? 'cloudy' : 'clear');
+  let alertIcon  = isRainy ? '🌧️' : (isCloudy ? '☁️' : '✅');
+  let alertMsg   = '';
+
+  if (isRainy) {
+    alertMsg = `<b>⚠️ มีโอกาสฝนตก ${rainPct}%</b> — แนะนำเตรียมแผนสำรอง:<br>
+      • ย้ายงานเข้าในร่ม หรือเตรียมเต็นท์/ผ้าใบกันฝน<br>
+      • เตรียมถุงพลาสติกคลุมอุปกรณ์เครื่องเสียง<br>
+      • แจ้งสมาชิกล่วงหน้าให้เตรียมเสื้อกันฝน<br>
+      • เพิ่มจำนวนถุงขยะและผ้าเช็ดเท้าหน้าทางเข้า`;
+  } else if (isCloudy) {
+    alertMsg = `<b>☁️ มีเมฆมาก</b> อากาศไม่ร้อนเกินไป เหมาะจัดงานกลางแจ้ง<br>
+      • โอกาสฝนต่ำ แต่เตรียมผ้าใบสำรองไว้ก็ดี`;
+  } else {
+    alertMsg = `<b>✅ อากาศดี</b> เหมาะจัดงานกลางแจ้งมาก<br>
+      • ท้องฟ้าแจ่มใส อุณหภูมิ ${tMin}–${tMax}°C<br>
+      • ควรเตรียมน้ำดื่มเพิ่มหากอากาศร้อน`;
+  }
+
+  const hourlyHtml = hourlySlots.map(h => `
+    <div class="weather-hour">
+      <div class="weather-hour-time">${h.time}</div>
+      <div class="weather-hour-icon">${wxIcon(h.wcode)}</div>
+      <div class="weather-hour-temp">${h.temp}°</div>
+      <div class="weather-hour-rain">${h.rainPct}%</div>
+    </div>
+  `).join('');
+
+  body.innerHTML = `
+    <div class="weather-main">
+      <div class="weather-icon">${wxIcon(wcode)}</div>
+      <div>
+        <div class="weather-temp">${tMax}°C</div>
+        <div class="weather-desc">${wxDesc(wcode)} · ต่ำสุด ${tMin}°C</div>
+      </div>
+    </div>
+    <div class="weather-stats">
+      <div class="weather-stat">
+        <div class="weather-stat-val" style="color:#7ec8ff">${rainPct}%</div>
+        <div class="weather-stat-lbl">โอกาสฝน</div>
+      </div>
+      <div class="weather-stat">
+        <div class="weather-stat-val" style="color:#7ec8ff">${rain} mm</div>
+        <div class="weather-stat-lbl">ปริมาณฝน</div>
+      </div>
+      <div class="weather-stat">
+        <div class="weather-stat-val">${wind} km/h</div>
+        <div class="weather-stat-lbl">ลม</div>
+      </div>
+    </div>
+    <div class="weather-alert ${alertClass}">${alertIcon} ${alertMsg}</div>
+    <div style="font-size:0.72rem;color:var(--muted);margin-top:6px;margin-bottom:2px">ช่วงกลางวัน–ดึก (12:00–22:00)</div>
+    <div class="weather-hourly">${hourlyHtml}</div>
+    <div style="font-size:0.68rem;color:var(--border);margin-top:8px;text-align:right">ข้อมูลจาก Open-Meteo.com</div>
+  `;
+}
+
+function openWeatherLink() {
+  const date = document.getElementById('event-date').value;
+  // wttr.in แสดงพยากรณ์ตาคลี พร้อมวันที่
+  const url = `https://wttr.in/Takhli,Nakhon+Sawan?lang=th`;
+  window.open(url, '_blank');
+}
+
+// ============================================================
+//  BEER/LIQUOR RATIO
+// ============================================================
+let beerPct = 50; // % คนดื่มเบียร์ (0-100)
+
+function updateRatio(val) {
+  beerPct = parseInt(val);
+  const liqPct = 100 - beerPct;
+  document.getElementById('ratio-beer-pct').textContent = beerPct;
+  document.getElementById('ratio-liquor-pct').textContent = liqPct;
+  document.getElementById('ratio-beer-bar').style.width = beerPct + '%';
+  document.getElementById('ratio-liquor-bar').style.width = liqPct + '%';
+}
+
+// ============================================================
+//  DRINK TYPE
+// ============================================================
+let drinkType = 'light';
+function setDrinkType(t) {
+  drinkType = t;
+  ['light','medium','heavy'].forEach(d => {
+    document.getElementById('dt-' + d).classList.toggle('active', d === t);
+  });
+}
+
+// ============================================================
+//  AI RECOMMEND
+// ============================================================
+// ============================================================
+//  FORMULA-BASED RECOMMEND (ไม่ต้อง API)
+// ============================================================
+// multiplier ต่อคน แต่ละ drinkType
+const FORMULA = {
+  // [keyword_in_preset_name, perPerson_light, perPerson_medium, perPerson_heavy, unit, reason]
+  // เบา: เบียร์ 2-3 ขวด/คน มีเหล้าบ้างแต่น้อย เน้นกินอาหาร
+  // กลาง: เริ่มจัดเต็ม เบียร์ + เหล้าเต็มๆ อาจมีคนล้ม
+  // หนัก: ตั้งใจดื่ม เหล้าหมดขวด โซดาสต็อกเยอะ งานยาว
+  // perHeadBase = อัตราต่อคน โดยสมมติ 100% ดื่มสิ่งนั้น
+  // จะคูณด้วย beerPct/100 หรือ liqPct/100 ใน askAI()
+  rows: [
+    // เหล้า — จะคูณด้วย liqPct/100
+    { keys: ['รีเจนซี่'], type: 'liquor',
+      perHead: { light: 0.15, medium: 0.35, heavy: 0.5 },
+      reason: '' },
+
+    // เบียร์ — จะคูณด้วย beerPct/100
+    { keys: ['เบียร์สิงห์'], type: 'beer',
+      perHead: { light: 3, medium: 4, heavy: 5 },
+      reason: '' },
+    { keys: ['เบียร์ช้าง'], type: 'beer',
+      perHead: { light: 2, medium: 3, heavy: 4 },
+      reason: '' },
+
+    // โซดา — คูณด้วย liqPct/100 (สำหรับคนดื่มเหล้า)
+    { keys: ['โซดาสิงห์'], type: 'liquor',
+      perHead: { light: 1.5, medium: 2.5, heavy: 4 },
+      reason: '' },
+
+    // น้ำเปล่า — ดื่มทุกคน + ผสมเหล้า (type: all)
+    { keys: ['น้ำเปล่า'], type: 'all',
+      perHead: { light: 1, medium: 1.5, heavy: 2 },
+      reason: '' },
+
+    // น้ำแข็ง — ทุกคน
+    { keys: ['น้ำแข็ง'], type: 'all',
+      perHead: { light: 0.4, medium: 0.7, heavy: 1 },
+      reason: '' },
+
+    // อาหาร
+    { keys: ['อาหาร/กับแกล้ม'], type: 'all',
+      perHead: { light: 1, medium: 1, heavy: 1 },
+      reason: '' },
+
+    // น้ำอัดลม
+    { keys: ['น้ำอัดลม'], type: 'all',
+      perHead: { light: 0.3, medium: 0.2, heavy: 0.1 },
+      reason: '' },
+
+    // ของใช้
+    { keys: ['จานกระกาษ','จาน','ช้อน'], type: 'all',
+      perHead: { light: 0, medium: 0, heavy: 0 }, fixed: 1, reason: '' },
+    { keys: ['ถุงขยะ'], type: 'all',
+      perHead: { light: 0, medium: 0, heavy: 0 }, fixed: 2, reason: '' },
+  ]
+};
+
+function askAI() {
+  const people = parseInt(document.getElementById('people-count').value) || 10;
+  const resultEl = document.getElementById('ai-result');
+  resultEl.innerHTML = '<div class="ai-loading">⚡ กำลังคำนวณ<span class="dots"></span></div>';
+
+  setTimeout(() => {
+    const suggestions = [];
+
+    const liqPct = 100 - beerPct;
+
+    FORMULA.rows.forEach(rule => {
+      const match = presets.find(p => rule.keys.some(k => p.name.includes(k)));
+      if (!match) return;
+
+      let qty;
+      if (rule.fixed !== undefined) {
+        qty = rule.fixed;
+      } else {
+        const baseRate = rule.perHead[drinkType] || 0;
+        let multiplier = 1;
+        if (rule.type === 'beer')   multiplier = beerPct / 100;
+        if (rule.type === 'liquor') multiplier = liqPct / 100;
+        qty = Math.ceil(people * baseRate * multiplier);
+      }
+      if (qty <= 0) return;
+
+      // สร้าง reason อัตโนมัติตาม type
+      let reason = rule.reason;
+      if (!reason) {
+        if (rule.type === 'beer')   reason = `เบียร์ — ${beerPct}% ของฝูง (${Math.round(people * beerPct / 100)} คน)`;
+        if (rule.type === 'liquor') reason = `เหล้า/โซดา — ${liqPct}% ของฝูง (${Math.round(people * liqPct / 100)} คน)`;
+        if (rule.type === 'all')    reason = `สำหรับทุกคน (${people} คน)`;
+      }
+
+      suggestions.push({ name: match.name, qty, price: match.price, reason });
+    });
+
+    // เหล้า: ถ้า heavy ให้แนะนำหัวสิงห์เป็นหลัก ไม่ต้องแนะนำทุกยี่ห้อ
+    // filter เอาเหล้าแค่ 1 ยี่ห้อ (ยี่ห้อแรกที่เจอ)
+    const seen = new Set();
+    const filtered = suggestions.filter(s => {
+      const isLiquor = ['รีเจนซี่','หัวสิงห์','แสงโสม'].some(k => s.name.includes(k));
+      if (isLiquor) {
+        if (seen.has('liquor')) return false;
+        seen.add('liquor');
+      }
+      return true;
+    });
+
+    renderAISuggestions(filtered);
+  }, 400);
+}
+
+function renderAISuggestions(suggestions) {
+  const resultEl = document.getElementById('ai-result');
+  if (!suggestions.length) {
+    resultEl.innerHTML = '<div style="color:var(--muted);text-align:center;padding:10px">ไม่มีรายการแนะนำ</div>';
+    return;
+  }
+
+  const addedSet = new Set();
+
+  resultEl.innerHTML = `
+    <div style="font-size:0.78rem;color:#a89cff;margin:10px 0 8px">💡 AI แนะนำ ${suggestions.length} รายการ — กด + เพื่อเพิ่ม</div>
+    ${suggestions.map((s, i) => `
+      <div class="ai-suggest-item">
+        <div class="ai-suggest-info">
+          <div class="ai-suggest-name">${escHtml(s.name)}</div>
+          <div class="ai-suggest-detail">จำนวน ${s.qty} × ฿${fmt(s.price)} = ฿${fmt(s.qty * s.price)}</div>
+          <div class="ai-suggest-detail" style="color:#a89cff">${escHtml(s.reason || '')}</div>
+        </div>
+        <button class="ai-add-btn" id="ai-add-${i}" onclick="addAISuggestion(${i}, ${JSON.stringify(s).replace(/"/g,'&quot;')})">+ เพิ่ม</button>
+      </div>
+    `).join('')}
+    <button class="btn btn-outline" style="margin-top:6px;font-size:0.85rem" onclick="addAllAISuggestions(${JSON.stringify(suggestions).replace(/"/g,'&quot;')})">+ เพิ่มทั้งหมด</button>
+  `;
+}
+
+function addAISuggestion(idx, s) {
+  items.push({ name: s.name, qty: s.qty, price: s.price });
+  renderItems();
+  recalc();
+  const btn = document.getElementById('ai-add-' + idx);
+  if (btn) { btn.textContent = '✓ เพิ่มแล้ว'; btn.classList.add('added'); btn.disabled = true; }
+}
+
+function addAllAISuggestions(suggestions) {
+  suggestions.forEach((s, i) => {
+    if (!document.getElementById('ai-add-' + i)?.disabled) {
+      items.push({ name: s.name, qty: s.qty, price: s.price });
+      const btn = document.getElementById('ai-add-' + i);
+      if (btn) { btn.textContent = '✓ เพิ่มแล้ว'; btn.classList.add('added'); btn.disabled = true; }
+    }
+  });
+  renderItems();
+  recalc();
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+(function init() {
+  loadPresets();
+  renderChips();
+  document.getElementById('event-date').value = new Date().toISOString().split('T')[0];
+})();
+</script>
+</body>
+</html>
